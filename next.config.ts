@@ -27,6 +27,30 @@ const nextConfig: NextConfig = {
   },
   output: 'standalone',
   transpilePackages: ['motion'],
+  async redirects() {
+    return [
+      {
+        source: '/home',
+        destination: '/',
+        permanent: true,
+      },
+      {
+        source: '/ivy-homes-abijo',
+        destination: '/projects/ivy-homes-abijo',
+        permanent: true,
+      },
+      {
+        source: '/ivy-homes-ogudu',
+        destination: '/projects/ogudu-gra-project',
+        permanent: true,
+      },
+      {
+        source: '/properties',
+        destination: '/projects',
+        permanent: true,
+      },
+    ];
+  },
   webpack: (config, {dev}) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
