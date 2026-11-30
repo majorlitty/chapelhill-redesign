@@ -503,13 +503,19 @@ export default function Footer({
               About Firm
             </Link>
             <span>•</span>
-            <button 
-              type="button"
-              onClick={onFAQClick} 
-              className="hover:text-[#E5C583] transition-colors cursor-pointer"
-            >
-              Due Diligence FAQ
-            </button>
+            {onFAQClick ? (
+              <button
+                type="button"
+                onClick={onFAQClick}
+                className="hover:text-[#E5C583] transition-colors cursor-pointer"
+              >
+                Due Diligence FAQ
+              </button>
+            ) : (
+              <Link href="/#frequently-asked-questions" className="hover:text-[#E5C583] transition-colors">
+                Due Diligence FAQ
+              </Link>
+            )}
             <span>•</span>
             <button 
               type="button"

@@ -24,7 +24,6 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
 import DeliveryMethodologySticky from '@/components/DeliveryMethodologySticky';
-import InfoDrawer from '@/components/InfoDrawer';
 import WhatsAppFAB from '@/components/WhatsAppFAB';
 import { BUSINESS_IDENTITY, getWhatsAppUrl } from '@/lib/seo/businessIdentity';
 
@@ -230,7 +229,6 @@ export default function AboutPageClient() {
   const [selectedInquiryTopic, setSelectedInquiryTopic] = useState(
     'ChapelHill Multicompany Limited Consultation'
   );
-  const [infoModal, setInfoModal] = useState<'services' | 'about' | null>(null);
   const [activeFilter, setActiveFilter] = useState<FilterOption>('all');
   const [activeMemberId, setActiveMemberId] = useState<string>(TEAM_MEMBERS[0].id);
 
@@ -279,13 +277,6 @@ export default function AboutPageClient() {
       <Navbar
         activePage="about"
         onContactClick={() => openBookingFor('ChapelHill Multicompany Limited Consultation')}
-        onServicesClick={() => setInfoModal('services')}
-        onExploreClick={() => {
-          window.location.href = '/#featured-properties';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-20">
@@ -879,16 +870,6 @@ export default function AboutPageClient() {
       </main>
 
       <Footer
-        onExploreClick={() => {
-          window.location.href = '/#featured-properties';
-        }}
-        onServicesClick={() => setInfoModal('services')}
-        onAboutClick={() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
         onContactClick={() => setBookingModalOpen(true)}
       />
 
@@ -896,15 +877,6 @@ export default function AboutPageClient() {
         isOpen={bookingModalOpen}
         onClose={() => setBookingModalOpen(false)}
         defaultProperty={selectedInquiryTopic}
-      />
-
-      <InfoDrawer
-        isOpen={infoModal !== null}
-        type={infoModal}
-        onClose={() => setInfoModal(null)}
-        onBookVisit={(topic) =>
-          openBookingFor(topic || 'ChapelHill Multicompany Limited Consultation')
-        }
       />
 
       <WhatsAppFAB />

@@ -7,7 +7,7 @@ export interface ProjectSeoEntry {
   imageHeight: number;
 }
 
-const PROJECT_SEO_BY_SLUG: Record<string, ProjectSeoEntry> = {
+const PROJECT_SEO_BY_SLUG: Readonly<Record<string, ProjectSeoEntry | undefined>> = {
   'lekki-phase-1-project': {
     title: 'IVY Heights Ikate, Lekki Phase 1 | 2 & 3 Bed Apartments',
     description:
@@ -53,7 +53,12 @@ const PROJECT_SEO_BY_SLUG: Record<string, ProjectSeoEntry> = {
 };
 
 export function getProjectSeoMetadata(property: Property): ProjectSeoEntry {
-  const entry = PROJECT_SEO_BY_SLUG[property.slug];
+  const entry = Object.prototype.hasOwnProperty.call(
+    PROJECT_SEO_BY_SLUG,
+    property.slug
+  )
+    ? PROJECT_SEO_BY_SLUG[property.slug]
+    : undefined;
   if (entry) {
     return entry;
   }

@@ -28,7 +28,6 @@ import { Property, getAllProperties } from '@/lib/propertiesData';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
-import InfoDrawer from '@/components/InfoDrawer';
 import WhatsAppFAB from '@/components/WhatsAppFAB';
 import { BUSINESS_IDENTITY, getWhatsAppUrl } from '@/lib/seo/businessIdentity';
 
@@ -624,7 +623,6 @@ export default function PropertyShowcaseLayout({
   const config = useMemo(() => getShowcaseConfig(property), [property]);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [selectedTopic, setSelectedTopic] = useState(config.primaryCtaTopic);
-  const [infoModal, setInfoModal] = useState<'services' | 'about' | null>(null);
   const [activeJumpSection, setActiveJumpSection] = useState<JumpSectionId>('overview');
   const [activeGalleryCategory, setActiveGalleryCategory] = useState<string>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -729,18 +727,6 @@ export default function PropertyShowcaseLayout({
       <Navbar
         activePage={routeContext}
         onContactClick={() => openBooking()}
-        onExploreClick={() => {
-          window.location.href = '/#featured-properties';
-        }}
-        onServicesClick={() =>
-          routeContext === 'projects' ? (window.location.href = '/services') : setInfoModal('services')
-        }
-        onAboutClick={() => {
-          window.location.href = '/about';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
       />
 
       {/* SLIM STICKY JUMP-BAR UNDER THE HEADER */}
@@ -1366,18 +1352,6 @@ export default function PropertyShowcaseLayout({
       </AnimatePresence>
 
       <Footer
-        onExploreClick={() => {
-          window.location.href = '/#featured-properties';
-        }}
-        onServicesClick={() =>
-          routeContext === 'projects' ? (window.location.href = '/services') : setInfoModal('services')
-        }
-        onAboutClick={() => {
-          window.location.href = '/about';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
         onContactClick={() => openBooking()}
       />
 
@@ -1385,13 +1359,6 @@ export default function PropertyShowcaseLayout({
         isOpen={bookingModalOpen}
         onClose={() => setBookingModalOpen(false)}
         defaultProperty={selectedTopic}
-      />
-
-      <InfoDrawer
-        isOpen={infoModal !== null}
-        type={infoModal}
-        onClose={() => setInfoModal(null)}
-        onBookVisit={() => openBooking()}
       />
 
       <WhatsAppFAB defaultMessage={config.whatsappGreeting} />

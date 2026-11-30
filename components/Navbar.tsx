@@ -110,7 +110,6 @@ export default function Navbar({
       label: 'Home',
       subtitle: 'Flagship architectural estates & luxury residences',
       href: '/',
-      action: onExploreClick,
     },
     {
       id: 'about',
@@ -118,7 +117,6 @@ export default function Navbar({
       label: 'About Us',
       subtitle: 'Corporate legacy, engineering precision & leadership',
       href: '/about',
-      action: onAboutClick,
     },
     {
       id: 'services',
@@ -126,7 +124,6 @@ export default function Navbar({
       label: 'Services',
       subtitle: 'Property development & sales, construction, facility care & joint ventures',
       href: '/services',
-      action: onServicesClick,
     },
     {
       id: 'projects',
@@ -145,10 +142,40 @@ export default function Navbar({
     },
   ];
 
-  const handleNavClick = (item: NavItem) => {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
     setMenuOpen(false);
-    if (item.action && typeof window !== 'undefined') {
-      // If we are already on the relevant target or have a direct modal/scroll handler
+    if (typeof window === 'undefined') return;
+
+    if (item.id === 'home' && activePage === 'home') {
+      e.preventDefault();
+      if (onExploreClick) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (item.id === 'about' && activePage === 'about') {
+      e.preventDefault();
+      if (onAboutClick) {
+        onAboutClick();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (item.id === 'services' && activePage === 'services') {
+      e.preventDefault();
+      if (onServicesClick) {
+        onServicesClick();
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
+
+    if (item.id === 'faq' && item.action) {
+      e.preventDefault();
       item.action();
     }
   };
@@ -400,7 +427,7 @@ export default function Navbar({
                     >
                       <Link
                         href={item.href}
-                        onClick={() => handleNavClick(item)}
+                        onClick={(e) => handleNavClick(e, item)}
                         className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-6 py-1 cursor-pointer transition-transform duration-300 ease-out group-hover:translate-x-2 active:scale-[0.99] origin-left"
                         id={`overlay-nav-${item.id}`}
                       >

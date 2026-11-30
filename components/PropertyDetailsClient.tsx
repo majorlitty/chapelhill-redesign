@@ -21,7 +21,6 @@ import { Property, getAllProperties } from '@/lib/propertiesData';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import BookingModal from '@/components/BookingModal';
-import InfoDrawer from '@/components/InfoDrawer';
 import PropertyShowcaseLayout from '@/components/PropertyShowcaseLayout';
 import WhatsAppFAB from '@/components/WhatsAppFAB';
 import { BUSINESS_IDENTITY, getWhatsAppUrl } from '@/lib/seo/businessIdentity';
@@ -32,7 +31,6 @@ interface PropertyDetailsClientProps {
 
 export default function PropertyDetailsClient({ property }: PropertyDetailsClientProps) {
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [infoModal, setInfoModal] = useState<'services' | 'about' | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [activeGalleryCategory, setActiveGalleryCategory] = useState<string>('all');
   const [selectedUnitForInquiry, setSelectedUnitForInquiry] = useState<string | null>(null);
@@ -65,17 +63,8 @@ export default function PropertyDetailsClient({ property }: PropertyDetailsClien
     <div className="min-h-screen bg-gradient-to-b from-[#FEFCFD] via-[#FEFCFD] to-[#f7f3f5] text-[#162521] flex flex-col justify-between selection:bg-[#461313] selection:text-white">
       {/* Top Navbar */}
       <Navbar
+        activePage="properties"
         onContactClick={() => openBooking()}
-        onExploreClick={() => {
-          window.location.href = '/#featured-properties';
-        }}
-        onServicesClick={() => setInfoModal('services')}
-        onAboutClick={() => {
-          window.location.href = '/#about-us';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-28 sm:pb-20">
@@ -770,16 +759,6 @@ export default function PropertyDetailsClient({ property }: PropertyDetailsClien
 
       {/* Full Integrated Luxury Footer (Matches Home Page) */}
       <Footer
-        onExploreClick={() => {
-          window.location.href = '/#featured-properties';
-        }}
-        onServicesClick={() => setInfoModal('services')}
-        onAboutClick={() => {
-          window.location.href = '/#about-us';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
         onContactClick={() => openBooking()}
       />
 
@@ -833,14 +812,6 @@ export default function PropertyDetailsClient({ property }: PropertyDetailsClien
         isOpen={bookingModalOpen}
         onClose={() => setBookingModalOpen(false)}
         defaultProperty={selectedUnitForInquiry || property.name}
-      />
-
-      {/* Info Drawer */}
-      <InfoDrawer
-        isOpen={infoModal !== null}
-        type={infoModal}
-        onClose={() => setInfoModal(null)}
-        onBookVisit={() => openBooking()}
       />
     </div>
   );

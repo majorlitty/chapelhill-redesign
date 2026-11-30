@@ -126,18 +126,6 @@ export default function ProjectsPageClient() {
       <Navbar
         activePage="projects"
         onContactClick={() => handleOpenBooking('General Development Inquiry')}
-        onExploreClick={() => {
-          window.scrollTo({ top: 300, behavior: 'smooth' });
-        }}
-        onServicesClick={() => {
-          window.location.href = '/services';
-        }}
-        onAboutClick={() => {
-          window.location.href = '/about';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-20">
@@ -487,18 +475,6 @@ export default function ProjectsPageClient() {
 
       {/* Footer */}
       <Footer
-        onExploreClick={() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        onServicesClick={() => {
-          window.location.href = '/services';
-        }}
-        onAboutClick={() => {
-          window.location.href = '/about';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
         onContactClick={() => handleOpenBooking('General Development Inquiry')}
       />
 

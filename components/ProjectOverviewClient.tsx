@@ -153,18 +153,6 @@ export default function ProjectOverviewClient({ project }: ProjectOverviewClient
       <Navbar
         activePage="projects"
         onContactClick={() => setBookingModalOpen(true)}
-        onExploreClick={() => {
-          window.location.href = '/projects';
-        }}
-        onServicesClick={() => {
-          window.location.href = '/services';
-        }}
-        onAboutClick={() => {
-          window.location.href = '/about';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
       />
 
       <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-24 sm:pb-20">
@@ -919,18 +907,6 @@ export default function ProjectOverviewClient({ project }: ProjectOverviewClient
 
       {/* Footer */}
       <Footer
-        onExploreClick={() => {
-          window.location.href = '/projects';
-        }}
-        onServicesClick={() => {
-          window.location.href = '/services';
-        }}
-        onAboutClick={() => {
-          window.location.href = '/about';
-        }}
-        onFAQClick={() => {
-          window.location.href = '/#frequently-asked-questions';
-        }}
         onContactClick={() => setBookingModalOpen(true)}
       />
     </div>

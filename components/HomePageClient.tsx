@@ -70,9 +70,6 @@ export default function HomePageClient() {
       <Navbar
         overlayHero
         onContactClick={() => handleOpenBooking()}
-        onExploreClick={scrollToFeatured}
-        onServicesClick={() => setInfoModal('services')}
-        onAboutClick={scrollToAbout}
         onFAQClick={scrollToFAQ}
       />
 
@@ -104,9 +101,6 @@ export default function HomePageClient() {
       {/* Full Integrated Luxury Footer */}
       <ScrollReveal yOffset={20} duration={0.7} viewportAmount={0.05}>
         <Footer
-          onExploreClick={scrollToFeatured}
-          onServicesClick={() => setInfoModal('services')}
-          onAboutClick={scrollToAbout}
           onFAQClick={scrollToFAQ}
           onContactClick={() => handleOpenBooking()}
         />

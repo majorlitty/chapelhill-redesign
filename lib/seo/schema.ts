@@ -1,6 +1,13 @@
 import { BUSINESS_IDENTITY } from '@/lib/seo/businessIdentity';
-import type { Property } from '@/lib/propertiesData';
+import { getAllProperties, type Property } from '@/lib/propertiesData';
 import { getProjectSeoMetadata } from '@/lib/projectSeoMetadata';
+import {
+  getProjectSchemaAttributes,
+  getVerifiedProjectSchemaData,
+  type ProjectAddressData,
+  type VerifiedProjectImageData,
+} from '@/lib/seo/projectSchemaData';
+import { SERVICES_DATA, type ServiceDivisionData } from '@/lib/servicesData';
 
 /**
  * Schema.org context constant for all JSON-LD graphs and documents.
@@ -108,6 +115,14 @@ export function getCanonicalUrl(pathOrUrl: string = '/'): string {
 export function getProjectCanonicalUrl(slug: string): string {
   const cleanSlug = slug.trim().replace(/^\/+|\/+$/g, '');
   return getCanonicalUrl(`/projects/${cleanSlug}`);
+}
+
+/**
+ * Returns the permanent Schema.org `@id` identifier for a ChapelHill
+ * development project anchored at `<canonicalProjectUrl>#project`.
+ */
+export function getProjectEntityId(slug: string): string {
+  return getEntityId(getProjectCanonicalUrl(slug), 'project');
 }
 
 /**
@@ -324,7 +339,7 @@ export interface PageSchemaOptions {
   readonly description: string;
   readonly breadcrumb?: JsonLdReference;
   readonly about?: JsonLdReference;
-  readonly mainEntity?: JsonLdReference;
+  readonly mainEntity?: JsonLdReference | readonly JsonLdReference[];
   readonly publisher?: JsonLdReference;
   readonly primaryImagePathOrUrl?: string;
   readonly primaryImageWidth?: number;
@@ -451,13 +466,56 @@ export function buildAboutPageSchema(
 }
 
 /**
- * Builds the `/services` `@graph` with a `WebPage` entity and connected
- * `BreadcrumbList` (`Home > Services`).
+ * Returns the permanent Schema.org `@id` identifier for a ChapelHill service division.
+ */
+export function getServiceEntityId(id: ServiceDivisionData['id']): string {
+  return getEntityId('/services', id);
+}
+
+/**
+ * Builds a Schema.org `Service` JSON-LD node from a verified `ServiceDivisionData` record.
+ */
+export function buildServiceNode(service: ServiceDivisionData): JsonLdNode {
+  const imageUrl = getAbsoluteAssetUrl(service.image);
+
+  return {
+    '@type': 'Service',
+    '@id': getServiceEntityId(service.id),
+    name: service.title,
+    serviceType: service.title,
+    description: service.summary,
+    url: service.canonicalUrl,
+    image: {
+      '@type': 'ImageObject',
+      url: imageUrl,
+      contentUrl: imageUrl,
+      width: service.imageWidth,
+      height: service.imageHeight,
+      caption: service.schemaImageCaption ?? service.imageAlt,
+    },
+    provider: schemaRef(SCHEMA_ENTITY_IDS.organization),
+    areaServed: buildNigeriaCountry(),
+  };
+}
+
+/**
+ * Builds all four ChapelHill `Service` JSON-LD nodes dynamically from `SERVICES_DATA`.
+ */
+export function buildServiceNodes(
+  services: readonly ServiceDivisionData[] = SERVICES_DATA
+): readonly JsonLdNode[] {
+  return services.map((service) => buildServiceNode(service));
+}
+
+/**
+ * Builds the `/services` `@graph` with a `WebPage` entity, connected
+ * `BreadcrumbList` (`Home > Services`), and the four `Service` entities.
  */
 export function buildServicesPageSchema(
   page: Omit<PageSchemaOptions, 'canonicalUrl' | 'breadcrumb'>
 ): JsonLdGraph {
   const canonicalUrl = getCanonicalUrl('/services');
+  const serviceNodes = buildServiceNodes(SERVICES_DATA);
 
   return createSchemaGraph([
     buildWebPageNode({
@@ -465,33 +523,69 @@ export function buildServicesPageSchema(
       canonicalUrl,
       breadcrumb: schemaRef(getBreadcrumbId(canonicalUrl)),
       about: page.about ?? schemaRef(SCHEMA_ENTITY_IDS.organization),
+      mainEntity:
+        page.mainEntity ??
+        SERVICES_DATA.map((service) => schemaRef(getServiceEntityId(service.id))),
     }),
     buildBreadcrumbListNode(canonicalUrl, [
       { name: 'Home', pathOrUrl: '/' },
       { name: 'Services', pathOrUrl: canonicalUrl },
     ]),
+    ...serviceNodes,
   ]);
 }
 
 /**
- * Builds the `/projects` `@graph` with a `CollectionPage` entity and connected
- * `BreadcrumbList` (`Home > Projects`).
+ * Builds the `ItemList` JSON-LD node anchored at
+ * `https://chapelhill.com.ng/projects#itemlist` dynamically from the published
+ * ChapelHill project collection in default visible order.
+ */
+export function buildProjectsItemListNode(
+  properties: readonly Property[] = getAllProperties()
+): JsonLdNode {
+  return {
+    '@type': 'ItemList',
+    '@id': getEntityId('/projects', 'itemlist'),
+    name: 'ChapelHill Property Development Projects',
+    numberOfItems: properties.length,
+    itemListElement: properties.map((property, index) => {
+      const canonicalUrl = getProjectCanonicalUrl(property.slug);
+
+      return {
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@id': getProjectEntityId(property.slug),
+          name: property.name,
+          url: canonicalUrl,
+        },
+      };
+    }),
+  };
+}
+
+/**
+ * Builds the `/projects` `@graph` with a `CollectionPage` entity, connected
+ * `BreadcrumbList` (`Home > Projects`), and dynamically generated `ItemList`.
  */
 export function buildProjectsPageSchema(
   page: Omit<PageSchemaOptions, 'canonicalUrl' | 'breadcrumb'>
 ): JsonLdGraph {
   const canonicalUrl = getCanonicalUrl('/projects');
+  const itemListId = getEntityId(canonicalUrl, 'itemlist');
 
   return createSchemaGraph([
     buildCollectionPageNode({
       ...page,
       canonicalUrl,
       breadcrumb: schemaRef(getBreadcrumbId(canonicalUrl)),
+      mainEntity: page.mainEntity ?? schemaRef(itemListId),
     }),
     buildBreadcrumbListNode(canonicalUrl, [
       { name: 'Home', pathOrUrl: '/' },
       { name: 'Projects', pathOrUrl: canonicalUrl },
     ]),
+    buildProjectsItemListNode(getAllProperties()),
   ]);
 }
 
@@ -503,6 +597,13 @@ export function buildProjectsPageSchema(
 export function buildProjectWebPageSchema(property: Property): JsonLdGraph {
   const seo = getProjectSeoMetadata(property);
   const canonicalUrl = getProjectCanonicalUrl(property.slug);
+  const projectEntityId = getProjectEntityId(property.slug);
+  const verified = getVerifiedProjectSchemaData(property.slug);
+  const verifiedImage = resolveVerifiedProjectImage(
+    property,
+    verified?.verifiedImage
+  );
+  const projectNode = buildProjectNode(property);
 
   return createSchemaGraph([
     buildWebPageNode({
@@ -510,11 +611,16 @@ export function buildProjectWebPageSchema(property: Property): JsonLdGraph {
       name: seo.title,
       description: seo.description,
       breadcrumb: schemaRef(getBreadcrumbId(canonicalUrl)),
+      mainEntity: schemaRef(projectEntityId),
       publisher: schemaRef(SCHEMA_ENTITY_IDS.organization),
-      primaryImagePathOrUrl: property.heroImage,
-      primaryImageWidth: seo.imageWidth,
-      primaryImageHeight: seo.imageHeight,
-      primaryImageCaption: property.name,
+      ...(verifiedImage
+        ? {
+            primaryImagePathOrUrl: verifiedImage.path,
+            primaryImageWidth: verifiedImage.width,
+            primaryImageHeight: verifiedImage.height,
+            primaryImageCaption: property.name,
+          }
+        : {}),
       spatialCoverageName: property.location,
     }),
     buildBreadcrumbListNode(canonicalUrl, [
@@ -522,5 +628,164 @@ export function buildProjectWebPageSchema(property: Property): JsonLdGraph {
       { name: 'Projects', pathOrUrl: '/projects' },
       { name: property.name, pathOrUrl: canonicalUrl },
     ]),
+    projectNode,
   ]);
+}
+
+function buildProjectPostalAddress(
+  address: ProjectAddressData
+): JsonLdObject | undefined {
+  if (
+    !address.addressLocality &&
+    !address.addressRegion &&
+    !address.addressCountry
+  ) {
+    return undefined;
+  }
+
+  return {
+    '@type': 'PostalAddress',
+    ...(address.addressLocality ? { addressLocality: address.addressLocality } : {}),
+    ...(address.addressRegion ? { addressRegion: address.addressRegion } : {}),
+    ...(address.addressCountry ? { addressCountry: address.addressCountry } : {}),
+  };
+}
+
+const SUPPORTED_PROJECT_IMAGE_EXTENSION_RE = /\.(?:jpe?g|png|webp|avif|gif)$/i;
+const DISALLOWED_LOGO_OR_PLACEHOLDER_RE =
+  /(?:^|\/|[-_\s])(logo|brandmark|placeholder|coming[-_\s]?soon|no[-_\s]?image|default[-_\s]?image|fallback|favicon)(?:[-_\s.]|$)/i;
+
+function isCorporateLogoOrPlaceholderImage(imagePathOrUrl: string): boolean {
+  const trimmed = imagePathOrUrl.trim();
+  if (!trimmed) {
+    return true;
+  }
+
+  const normalized = trimmed.split(/[?#]/)[0]?.toLowerCase() ?? '';
+  if (
+    normalized === BUSINESS_IDENTITY.logo.path.toLowerCase() ||
+    normalized === BUSINESS_IDENTITY.logo.url.toLowerCase() ||
+    normalized === BUSINESS_IDENTITY.schemaLogo.path.toLowerCase() ||
+    normalized === BUSINESS_IDENTITY.schemaLogo.url.toLowerCase()
+  ) {
+    return true;
+  }
+
+  return DISALLOWED_LOGO_OR_PLACEHOLDER_RE.test(normalized);
+}
+
+function isValidProjectImageAsset(
+  imagePathOrUrl: string | undefined
+): imagePathOrUrl is string {
+  if (!imagePathOrUrl) {
+    return false;
+  }
+
+  const trimmed = imagePathOrUrl.trim();
+  if (!trimmed) {
+    return false;
+  }
+
+  if (!trimmed.startsWith('/') && !/^https:\/\//i.test(trimmed)) {
+    return false;
+  }
+
+  const pathname = trimmed.split(/[?#]/)[0] ?? '';
+  if (!SUPPORTED_PROJECT_IMAGE_EXTENSION_RE.test(pathname)) {
+    return false;
+  }
+
+  return !isCorporateLogoOrPlaceholderImage(trimmed);
+}
+
+function resolveVerifiedProjectImage(
+  property: Property,
+  verifiedImage: VerifiedProjectImageData | undefined
+): VerifiedProjectImageData | undefined {
+  if (!isValidProjectImageAsset(property.heroImage) || !verifiedImage) {
+    return undefined;
+  }
+
+  if (property.heroImage.trim() !== verifiedImage.path) {
+    return undefined;
+  }
+
+  return verifiedImage;
+}
+
+function buildProjectImageObject(
+  property: Property,
+  caption: string,
+  verifiedImage: VerifiedProjectImageData | undefined
+): JsonLdObject | undefined {
+  const resolved = resolveVerifiedProjectImage(property, verifiedImage);
+  if (!resolved) {
+    return undefined;
+  }
+
+  const imageUrl = getAbsoluteAssetUrl(resolved.path);
+
+  return {
+    '@type': 'ImageObject',
+    url: imageUrl,
+    contentUrl: imageUrl,
+    ...(resolved.width > 0 && resolved.height > 0
+      ? { width: resolved.width, height: resolved.height }
+      : {}),
+    caption,
+  };
+}
+
+function buildFloorSizeQuantitativeValue(floorSizeSqm: number): JsonLdObject {
+  return {
+    '@type': 'QuantitativeValue',
+    value: floorSizeSqm,
+    unitCode: 'MTK',
+    unitText: 'm²',
+  };
+}
+
+/**
+ * Builds an individual ChapelHill development JSON-LD node anchored at
+ * `https://chapelhill.com.ng/projects/<slug>#project` using verified project
+ * schema attributes and a strict Schema.org property allowlist.
+ * Unverified future slugs safely fall back to `Place` without invented
+ * structured address fields or unverified/placeholder images.
+ */
+export function buildProjectNode(property: Property): JsonLdNode {
+  const verified = getVerifiedProjectSchemaData(property.slug);
+  const schemaData = getProjectSchemaAttributes(property);
+  const canonicalUrl = getProjectCanonicalUrl(property.slug);
+  const address = buildProjectPostalAddress(schemaData.address);
+  const image = buildProjectImageObject(
+    property,
+    schemaData.imageCaption ?? property.name,
+    verified?.verifiedImage
+  );
+
+  const baseNode: JsonLdNode = {
+    '@type': schemaData.schemaType,
+    '@id': getProjectEntityId(property.slug),
+    name: property.name,
+    description: schemaData.schemaDescription ?? property.description,
+    url: canonicalUrl,
+    ...(image ? { image } : {}),
+    ...(address ? { address } : {}),
+  };
+
+  switch (schemaData.schemaType) {
+    case 'SingleFamilyResidence': {
+      const floorSizeSqm = schemaData.characteristics?.floorSizeSqm;
+      return {
+        ...baseNode,
+        ...(floorSizeSqm !== undefined
+          ? { floorSize: buildFloorSizeQuantitativeValue(floorSizeSqm) }
+          : {}),
+      };
+    }
+    case 'ApartmentComplex':
+    case 'Apartment':
+    case 'Place':
+      return baseNode;
+  }
 }
